@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestor de repositorios IA</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <div class="layout">
+    <aside class="lateral">
+      <div class="marca">
+        <span class="logo" aria-hidden="true">◆</span>
+        <div>
+          <strong>RepoIA</strong>
+          <small>Gestor de repositorios</small>
+        </div>
+      </div>
+      <nav>
+        <a href="#/panel" data-nav="panel">Panel</a>
+        <a href="#/repos" data-nav="repos">Repositorios</a>
+        <a href="#/notificaciones" data-nav="notificaciones">Notificaciones <span id="contador" class="contador" hidden>0</span></a>
+      </nav>
+      <div class="estado-ia" id="estado-ia">Cargando…</div>
+    </aside>
+    <main id="vista" class="vista" aria-live="polite"></main>
+  </div>
+  <div id="aviso" class="aviso" role="status" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
