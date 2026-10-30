@@ -8,6 +8,7 @@ Reglas de seguridad:
 
 import os
 import re
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -19,6 +20,18 @@ _URL_REMOTO = re.compile(r"^(https://[^\s]+|git@[^\s:]+:[^\s]+|ssh://[^\s]+|file
 _MARCADORES = re.compile(r"^(<{7}|={7}|>{7})( |$)", re.M)
 
 
+def _opciones_credenciales(ruta) -> list[str]:
+    """Si Git no tiene administrador de credenciales configurado, usa Git Credential Manager (si está instalado).
+
+    Sin esto, Git intenta pedir usuario y contraseña por terminal y GitHub lo rechaza.
+    No cambia la configuración del usuario: solo aplica a este comando.
+    """
+    configurado = _git(ruta, "config", "--get-all", "credential.helper", permitir_fallo=True).strip()
+    if configurado or not shutil.which("git-credential-manager"):
+        return []
+    return ["-c", "credential.helper=", "-c", "credential.helper=manager"]
+
+
 def _git_red(ruta: str | Path, *args: str, timeout: int = 120) -> subprocess.CompletedProcess:
     """Comando que puede usar la red (fetch/pull/push). Nunca pide datos por la terminal."""
     # Sin terminal: si faltan credenciales falla con mensaje en vez de quedarse esperando.
@@ -26,7 +39,7 @@ def _git_red(ruta: str | Path, *args: str, timeout: int = 120) -> subprocess.Com
     entorno = {**os.environ, "GIT_TERMINAL_PROMPT": "0"}
     try:
         return subprocess.run(
-            ["git", "-C", str(ruta), *args],
+            ["git", *_opciones_credenciales(ruta), "-C", str(ruta), *args],
             capture_output=True,
             text=True,
             encoding="utf-8",
